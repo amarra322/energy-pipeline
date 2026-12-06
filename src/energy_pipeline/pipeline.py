@@ -84,9 +84,7 @@ def main() -> None:
     parser.add_argument("--days", type=int, default=10, help="days to fetch when --source api")
     args = parser.parse_args()
 
-    logging.basicConfig(
-        level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
-    )
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
     try:
         run(args.source, load_config().data_dir, days=args.days)
@@ -102,5 +100,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-

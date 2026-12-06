@@ -3,6 +3,7 @@
 import io
 from datetime import date
 from pathlib import Path
+
 import pandas as pd
 import requests
 
@@ -80,6 +81,7 @@ def fetch_weather(start: date, end: date, latitude: float, longitude: float) -> 
     )
     response.raise_for_status()
     return pd.DataFrame(response.json()["hourly"])
+
 
 def load_frozen(data_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Read the frozen copy shipped with the course. Works without internet."""

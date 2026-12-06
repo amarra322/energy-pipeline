@@ -1,5 +1,6 @@
 import shutil
 from pathlib import Path
+
 import pandas as pd
 import pytest
 import requests
@@ -13,6 +14,7 @@ FROZEN = Path(__file__).resolve().parents[1] / "data" / "frozen"
 def no_internet(monkeypatch):
     def refuse(*args, **kwargs):
         raise requests.ConnectionError("no internet in this test")
+
     monkeypatch.setattr(requests, "get", refuse)
 
 
