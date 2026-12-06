@@ -27,3 +27,9 @@ Question 6. On pourrait repérer une chute anormale ou soudaine du nombre de lig
 
 - Exécution avec la source API en direct :
   Le lancement du pipeline avec `--source api` a permis de récupérer les dernières heures de données fraîches en direct. Le mécanisme de fusion a proprement intégré ces nouvelles lignes au fichier Parquet existant, faisant passer le total de 18 190 à 18 358 lignes, validant ainsi la capacité du pipeline à être exécuté régulièrement de manière incrémentale.
+
+  3. VALIDATION PAR LES TESTS UNITAIRES ET D'INTÉGRATION (PYTEST)
+- Des tests automatisés ont été implémentés dans 'tests/test_pipeline.py' à l'aide de pytest.
+- Le test 'test_pipeline_frozen_runs_offline' simule un environnement sans connexion Internet (via un monkeypatch sur requests.get) et valide que le pipeline fonctionne entièrement hors ligne à partir des données figées, tout en produisant plus de 10 000 lignes valides sans valeurs nulles pour la consommation.
+- Le test 'test_pipeline_is_idempotent' utilise un dossier temporaire isolé (tmp_path) pour vérifier formellement que l'exécution répétée du pipeline génère exactement le même volume de données et maintient des timestamps strictement uniques.
+- L'ensemble des 5 tests du projet passe avec succès, garantissant la robustesse et la fiabilité de la chaîne de traitement.
