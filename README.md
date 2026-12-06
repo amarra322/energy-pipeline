@@ -47,3 +47,28 @@ uv run python -c "import pandas as pd; from energy_pipeline.config import load_c
 - temperature_c : Température extérieure en degrés Celsius
 - wind_kmh : Vitesse du vent en km/h
 - humidity_pct : Humidité relative en pourcentage
+tp2
+
+## Pipeline
+
+```text
+  ingest (frozen / API)
+         │
+         ▼
+  validate_consumption
+         │
+         ▼
+     transform
+         │
+         ▼
+   merge_with_existing
+         │
+         ▼
+   validate_hourly
+         │
+         ▼
+  energy_hourly.parquet
+
+uv run python -m energy_pipeline.pipeline --source frozen
+uv run python -m energy_pipeline.pipeline --source api --days 10
+The pipeline is idempotent and can be re-run safely any number of times.
