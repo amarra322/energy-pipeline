@@ -5,3 +5,24 @@
 
 - Question 2   1. L'utilisation de variables non définies ou d'un ordre d'exécution non linéaire (cellules exécutées dans le désordre), ce qui fait planter un script propre ou un test automatisé.
   2. La dépendance à des chemins absolus spécifiques à l'ordinateur portable du développeur (par exemple un chemin `C:/Users/...`), qui n'existent pas sur la machine Linux isolée du serveur.
+
+  - Automatisation quotidienne (Workflow `refresh.yml`) :
+  1. Suivi ciblé dans Git : Modification du fichier `.gitignore` pour ignorer tout le dossier `data/processed/` à l'exception du fichier final `energy_hourly.parquet` (`!data/processed/energy_hourly.parquet`).
+  2. Configuration du workflow GitHub Actions : Déclenchement automatique tous les matins via `cron` ("17 5 * * *") ainsi que manuellement via `workflow_dispatch`, avec la permission `contents: write`.
+  3. Exécution et validation : Le bot `github-actions[bot]` exécute le pipeline sur les 10 derniers jours via l'API, committe la table mise à jour si de nouvelles données sont présentes, et la synchronisation locale (`git pull`) confirme que le timestamp maximal a bien progressé.
+
+  - Question 4 :
+  1. Propriété du TP2 : L'idempotence (combinée à la déduplication par `timestamp` et à la régénération propre de la table). Relancer le pipeline sur des heures déjà présentes ne produit pas de doublons et laisse la table cohérente.
+  2. Pourquoi 10 jours plutôt qu'1 jour : Cela permet de rattraper d'éventuels retards de publication ou révisions/corrections de données récentes côté API, et de combler automatiquement les manques si une exécution quotidienne a échoué.
+
+  - Question 5 :
+  Éviter de créer un commit lorsqu'il n'y a pas de nouvelles données garde l'historique Git propre et lisible, en ne conservant que les vraies mises à jour de la table. Cela évite de polluer `git log` avec des entrées sans valeur métier, réduit le bruit inutile sur le dépôt et garantit qu'un commit correspond bien à un changement réel des données.
+
+  - Question 6 :
+  1. Croissance de la taille du dépôt et lenteur : Git garde l'historique complet des versions. Des fichiers volumineux ou mis à jour fréquemment font gonfler le dépôt, ralentissant `clone`, `pull`, `push` et les jobs CI (au lieu d'utiliser un stockage objet comme S3 ou une base dédiée).
+  2. Historique lourd et conflits : Des mises à jour fréquentes sur des fichiers binaires/données (comme `.parquet`) alourdissent l'historique sans diff lisible et augmentent le risque de conflits lors des synchronisations ou fusions.
+  
+  - Exercice B (Simulation d'échec de validation et comportement du workflow) :
+  1. Mise en place : Création de la branche `test-consumption-range`, modification de la contrainte sur `consommation` dans `RAW_CONSUMPTION_SCHEMA` (`validate.py`) vers `in_range(500, 4000)`, puis lancement manuel du workflow `refresh data` sur cette branche.
+  2. Message dans les logs et sauvegarde : Le pipeline échoue à l'étape d'exécution avec le message `ERROR validation failed, nothing was saved. 960 problem(s)` (valeurs dépassant 4000, ex. 4433.0) et `Process completed with exit code 1`. Rien n'a été sauvegardé ni committé : l'étape `Commit the refreshed table, if it changed` est ignorée.
+  3. Nettoyage : Suppression de la branche `test-consumption-range` en local et sur GitHub.
