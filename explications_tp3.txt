@@ -1,0 +1,8 @@
+ QUESTIONS DU TP3 : AUTOMATISATION ET VALIDATION SERVEUR
+
+- Question 1  :
+  Sur un serveur distant (comme l'environnement GitHub Actions), le verrouillage strict via `uv.lock` garantit que l'on installe **exactement** les mêmes versions de dépendances que celles testées et validées en local sur la machine de développement. Cela évite les effets "ça marche sur ma machine" dus à des mises à jour inopinées de paquets, garantissant la reproductibilité, la stabilité et la sécurité du pipeline en production.
+
+- Question 2   1. L'utilisation de variables non définies ou d'un ordre d'exécution non linéaire (cellules exécutées dans le désordre), ce qui fait planter un script propre ou un test automatisé.
+  2. La dépendance à des chemins absolus spécifiques à l'ordinateur portable du développeur (par exemple un chemin `C:/Users/...`), qui n'existent pas sur la machine Linux isolée du serveur.
+  
