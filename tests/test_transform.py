@@ -1,5 +1,6 @@
 import pandas as pd
 
+from energy_pipeline.transform import clean_weather
 from energy_pipeline.transform import clean_consumption
 
 
@@ -41,3 +42,18 @@ def test_clean_consumption_converts_text_numbers():
     )
     result = clean_consumption(raw)
     assert result.loc[0, "consumption_mw"] == 3000.0
+
+def test_clean_weather_negative_wind():
+    # Crée un faux DataFrame de test avec une valeur de vent négative (-5.0)
+    raw_data = pd.DataFrame({
+        "time": ["2023-01-01T00:00:00Z", "2023-01-01T01:00:00Z"],
+        "temperature_2m": [10.0, 15.0],
+        "wind_speed_10m": [-5.0, 10.0],  # Le premier est négatif
+        "relative_humidity_2m": [80.0, 85.0]
+    })
+    
+    cleaned = clean_weather(raw_data)
+    
+    # Le vent négatif doit avoir été supprimé, il ne doit rester qu'une seule ligne
+    assert len(cleaned) == 1
+    assert cleaned.iloc[0]["wind_kmh"] == 10.0
