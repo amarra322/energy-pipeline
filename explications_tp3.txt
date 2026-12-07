@@ -6,3 +6,7 @@
 - Question 2   1. L'utilisation de variables non définies ou d'un ordre d'exécution non linéaire (cellules exécutées dans le désordre), ce qui fait planter un script propre ou un test automatisé.
   2. La dépendance à des chemins absolus spécifiques à l'ordinateur portable du développeur (par exemple un chemin `C:/Users/...`), qui n'existent pas sur la machine Linux isolée du serveur.
   
+  - Exercice A (Filtrage des données météo et test unitaire) :
+  1. Implémentation du filtre : Ajout d'une condition dans la fonction `clean_weather` (dans `transform.py`) pour supprimer les lignes où la vitesse du vent (`wind_kmh`) est négative (`df = df[df["wind_kmh"] >= 0]`).
+  2. Ajout d'un test unitaire : Création d'un test dédié (`test_clean_weather_negative_wind` dans `test_transform.py`) simulant un jeu de données avec une valeur de vent négative afin de valider automatiquement que la ligne est correctement filtrée.
+  3. Validation par l'intégration continue (CI) : Correction des règles de formatage et de tri des imports exigées par le linter Ruff, validation locale avec `pytest`, puis fusion via une Pull Request sur GitHub.
