@@ -52,6 +52,10 @@ def clean_weather(raw: pd.DataFrame) -> pd.DataFrame:
     df = df.rename(columns=WEATHER_RENAME)
     for column in WEATHER_RENAME.values():
         df[column] = pd.to_numeric(df[column], errors="coerce")
+
+    # -> Ajoute cette ligne pour éliminer les vents négatifs :
+    df = df[df["wind_kmh"] >= 0]
+
     df = df.dropna(subset=["temperature_c"])
     df = df.sort_values("timestamp").drop_duplicates("timestamp", keep="first")
     return df[["timestamp", *WEATHER_RENAME.values()]]
