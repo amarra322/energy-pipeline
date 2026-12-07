@@ -1,0 +1,35 @@
+
+
+1. RÉPONSES
+
+
+Question 5. Le format CSV est un format textuel brut qui ne stocke aucun type de données natif. À la relecture, il faut réinterpréter les types, et il perd notamment les informations de fuseau horaire (comme datetime64[ns, UTC]). Le format Parquet est un format binaire orienté colonne qui conserve strictement les types de données, préserve les fuseaux horaires et compresse efficacement l'espace de stockage.
+
+Question 6. On pourrait repérer une chute anormale ou soudaine du nombre de lignes à zéro (ce qui indiquerait un échec d'ingestion ou une source vide), une baisse inattendue du nombre de lignes après transformation (signalant un problème de jointure ou un filtre de date trop restrictif), ou une incohérence par rapport au nombre d'heures théorique attendu sur la période (présence de trous dans les données).
+
+
+2. EXPLICATION DES RÉSULTATS VALIDÉS ET TESTS DU PIPELINE
+
+- Validation des données brutes (ingest + validate_consumption) :
+  L'ingestion des données (depuis le jeu de données figé 'frozen') a permis de charger correctement les tables de consommation (PACA) et de météo (Marseille). Le schéma Pandera brut (RAW_CONSUMPTION_SCHEMA) a validé avec succès la structure et la plage des valeurs.
+
+- Transformation et construction de la table horaire (transform) :
+  Le nettoyage et la fusion des données météo et consommation ont généré exactement 18 190 lignes horaires couvrant la période du 1er novembre 2024 au 28 novembre 2026. La table finale respecte un pas horaire strict en UTC.
+
+- Validation finale et respect du schéma strict (validate_hourly) :
+  Le schéma de validation final (HOURLY_SCHEMA avec strict=True et la vérification des timestamps triés de manière croissante) s'est exécuté sans erreur. Cela garantit qu'aucune colonne inattendue n'est injectée et que l'intégrité temporelle est respectée.
+
+- Test d'idempotence (Exercice B) :
+  Le pipeline a été exécuté deux fois de suite avec la source 'frozen'. 
+  - Premier run : 18 190 lignes écrites.
+  - Deuxième run : 18 190 lignes écrites.
+  Grâce à la fonction de fusion combinant `drop_duplicates(subset=["timestamp"], keep="last")` et le tri temporel, le pipeline s'est avéré parfaitement idempotent : relancer le pipeline plusieurs fois ne crée aucun doublon et conserve toujours la version la plus récente des données (garantissant l'écrasement des estimations temps réel par les données consolidées ou définitives).
+
+- Exécution avec la source API en direct :
+  Le lancement du pipeline avec `--source api` a permis de récupérer les dernières heures de données fraîches en direct. Le mécanisme de fusion a proprement intégré ces nouvelles lignes au fichier Parquet existant, faisant passer le total de 18 190 à 18 358 lignes, validant ainsi la capacité du pipeline à être exécuté régulièrement de manière incrémentale.
+
+  3. VALIDATION PAR LES TESTS UNITAIRES ET D'INTÉGRATION (PYTEST)
+- Des tests automatisés ont été implémentés dans 'tests/test_pipeline.py' à l'aide de pytest.
+- Le test 'test_pipeline_frozen_runs_offline' simule un environnement sans connexion Internet (via un monkeypatch sur requests.get) et valide que le pipeline fonctionne entièrement hors ligne à partir des données figées, tout en produisant plus de 10 000 lignes valides sans valeurs nulles pour la consommation.
+- Le test 'test_pipeline_is_idempotent' utilise un dossier temporaire isolé (tmp_path) pour vérifier formellement que l'exécution répétée du pipeline génère exactement le même volume de données et maintient des timestamps strictement uniques.
+- L'ensemble des 5 tests du projet passe avec succès, garantissant la robustesse et la fiabilité de la chaîne de traitement.
