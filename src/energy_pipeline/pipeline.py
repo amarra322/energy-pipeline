@@ -22,7 +22,7 @@ OUTPUT_NAME = "energy_hourly.parquet"
 
 def merge_with_existing(new: pd.DataFrame, output_path: Path) -> pd.DataFrame:
     """Add the new rows to the file already on disk,
-      keeping the newest in case of duplicate hours."""
+    keeping the newest in case of duplicate hours."""
     if not output_path.exists():
         return new
     existing = pd.read_parquet(output_path)
