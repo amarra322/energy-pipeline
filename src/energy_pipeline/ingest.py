@@ -81,11 +81,3 @@ def fetch_weather(start: date, end: date, latitude: float, longitude: float) -> 
     )
     response.raise_for_status()
     return pd.DataFrame(response.json()["hourly"])
-
-
-def load_frozen(data_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Read the frozen copy shipped with the course. Works without internet."""
-    frozen = Path(data_dir) / "frozen"
-    consumption = pd.read_csv(frozen / "consumption_paca.csv", sep=";")
-    weather = pd.read_csv(frozen / "weather_marseille.csv")
-    return consumption, weather
