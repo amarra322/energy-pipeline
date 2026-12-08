@@ -72,3 +72,12 @@ tp2
 uv run python -m energy_pipeline.pipeline --source frozen
 uv run python -m energy_pipeline.pipeline --source api --days 10
 The pipeline is idempotent and can be re-run safely any number of times.
+
+tp3
+![tests](https://github.com/amarra322/energy-pipeline/actions/workflows/tests.yml/badge.svg)
+
+## Automation
+
+- **On every push (and pull request):** The `tests` workflow (`.github/workflows/tests.yml`) runs automatically to set up `uv` and dependencies (`uv sync --locked`), check linting (`uv run ruff check`), check formatting (`uv run ruff format --check`), and run the test suite (`uv run pytest`).
+- **Daily schedule:** The `refresh data` workflow (`.github/workflows/refresh.yml`) runs every day at **05:17 UTC** (`cron: "17 5 * * *"`)—and can also be triggered manually via `workflow_dispatch`—to refresh the last 10 days of data, validate it, and commit `data/processed/energy_hourly.parquet` if new data is available.
+- **Where to see results:** Check the **Actions** tab on GitHub to view workflow run statuses and step logs, and check `main` (and `data/processed/energy_hourly.parquet`) for committed data updates.
