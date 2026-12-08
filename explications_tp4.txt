@@ -1,0 +1,40 @@
+TP4 - EXPLICATIONS
+
+=== PART A : KPIs & THERMOSENSITIVITY ===
+
+Question 1 — Heure locale d'une fin de journée UTC en juillet et biais sur peak_hour :
+- En juillet (heure d'été française, Europe/Paris = UTC+2), minuit UTC (00:00 UTC) correspond à 02:00 du matin en heure locale.
+- Si l'on regroupait les journées en UTC plutôt qu'en heure locale, une journée couperait la nuit à 2 h du matin et rattacherait la fin de soirée d'un jour local (22 h - minuit) au jour UTC suivant.
+- Cela mélangerait des soirées de jours différents et fausserait l'heure du pic journalier (peak_hour).
+
+Question 2 — Journée incomplète (< 20 heures) :
+- KPI le plus faussé : energy_gwh, car l'énergie journalière est une somme horaire ; s'il manque plusieurs heures, le total est fortement sous-estimé.
+- KPI qui bouge le moins : mean_mw (ou mean_temperature_c / renewable_share), car il s'agit d'une moyenne ou d'un ratio qui reste proche de la normale même avec moins d'heures.
+
+Question 3 — Ce que mesure renewable_share et où placer l'avertissement :
+- renewable_share compare la production renouvelable locale/régionale à la consommation régionale, mais ne garantit pas la part d'électricité renouvelable réellement consommée sur place (à cause des échanges/imports/exports sur le réseau interconnecté).
+- L'avertissement doit être placé directement dans le tableau de bord (sous l'indicateur ou en infobulle) et dans la documentation (README) pour éviter toute mauvaise interprétation.
+
+Exercice A — Journée à 25 °C (9999 MW) dans thermosensitivity :
+- thermosensitivity filtre les jours selon mean_temperature_c < threshold_c (15.0 °C par défaut).
+- La journée à 25 °C est donc exclue du calcul de la pente et ne modifie pas le résultat (100 MW/°C).
+
+=== PART B1 : FEATURES & TEMPORAL SPLIT ===
+
+Question 4 — Pourquoi utiliser mean_mw_lag1 plutôt que mean_mw du jour :
+- Utiliser mean_mw du jour même créerait une fuite de cible (target leakage), car la cible dépend de la consommation journalière ; en prévision, on ne connaît pas la moyenne du jour avant qu'il soit écoulé.
+
+Question 5 — Découpage aléatoire vs découpage temporel :
+- Un découpage aléatoire mélangerait des jours proches (même vague de froid ou même saison) entre train et test, créant une fuite temporelle et des scores artificiellement trop optimistes.
+- Le découpage temporel (time_split) évalue la capacité du modèle à généraliser sur des jours futurs non vus.
+
+Question 6 — Pourquoi calculer le seuil de make_target uniquement sur train :
+- Calculer le seuil sur train + test ferait fuiter des informations de la période de test dans la définition de la cible (data leakage).
+
+Test 150 jours jusqu'au 2026-10-31 :
+- La fenêtre de test (2026-06-04 -> 2026-10-31) tombe hors hiver (printemps/été/début d'automne), donc aucune journée ne dépasse le seuil de forte demande : make_target lève ValueError car test ne contient qu'une seule classe.
+
+=== PART B2 : MLFLOW CLASSIFICATION & CLUSTERING ===
+
+- L'entraînement de classification (python -m energy_pipeline.train classify) évalue plusieurs familles de modèles (baseline, logistic_regression, knn, random_forest, gradient_boosting) avec suivi des paramètres et métriques (f1, precision, recall, roc_auc) dans MLflow et enregistre le meilleur modèle dans le Model Registry.
+- L'ajout de KNeighborsClassifier (exercice D) nécessite d'ajouter sklearn.metrics._dist_metrics.EuclideanDistance64 et sklearn.neighbors._kd_tree.KDTree à TRUSTED_TYPES pour l'enregistrement du modèle avec MLflow/skops.
