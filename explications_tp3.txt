@@ -26,3 +26,12 @@
   1. Mise en place : Création de la branche `test-consumption-range`, modification de la contrainte sur `consommation` dans `RAW_CONSUMPTION_SCHEMA` (`validate.py`) vers `in_range(500, 4000)`, puis lancement manuel du workflow `refresh data` sur cette branche.
   2. Message dans les logs et sauvegarde : Le pipeline échoue à l'étape d'exécution avec le message `ERROR validation failed, nothing was saved. 960 problem(s)` (valeurs dépassant 4000, ex. 4433.0) et `Process completed with exit code 1`. Rien n'a été sauvegardé ni committé : l'étape `Commit the refreshed table, if it changed` est ignorée.
   3. Nettoyage : Suppression de la branche `test-consumption-range` en local et sur GitHub.
+
+  - Section 4 (Gestion des secrets / clés d'API) :
+  1. Sécurité : Les clés d'API ne doivent jamais être écrites dans des fichiers suivis par Git (risque de fuite sur les dépôts publics scannés automatiquement). Le fichier `.env` à la racine est déjà ignoré par `.gitignore`.
+  2. Usage local : Définition de la variable dans `.env` (ex. `DEMO_API_KEY=abc123`), lecture via `os.environ.get(...)` avec vérification et erreur explicite si absente, et lancement avec `uv run --env-file .env python ...`.
+  3. Usage GitHub Actions : Stockage dans `Settings > Secrets and variables > Actions` et transmission à l'étape concernée via `env:` et `${{ secrets.DEMO_API_KEY }}`.
+
+  - Question 7 :
+  1. Pourquoi la clé reste compromise : Git conserve l'historique des commits précédents, donc la clé reste accessible même après suppression du fichier dans un commit suivant, et des scanners automatiques peuvent déjà l'avoir capturée.
+  2. La seule vraie solution : Révoquer et remplacer (rotation) immédiatement la clé auprès du fournisseur d'API, puis configurer la nouvelle clé dans `.env` et dans les secrets GitHub Actions (et nettoyer l'historique si nécessaire).
