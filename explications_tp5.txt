@@ -1,0 +1,38 @@
+TP5 - EXPLICATIONS
+
+=== PARTIE 1 : EXPORT DES MODELES ===
+
+Question 1 — Que verifier en priorite en mars si les predictions semblent incorrectes :
+- Le seuil de forte demande (threshold_mw) : verifie s'il est toujours adapte a la saison / aux conditions observees.
+- Les dates d'entrainement et de test (ainsi que les parametres et la version du modele) : un modele entraine sur une periode differente ou avec une distribution saisonniere decalee peut se tromper en mars.
+- Les metriques et le run_id associe : permet de verifier la performance attendue du modele exporte et de tracer son origine dans MLflow.
+
+Question 2 — Pourquoi charger un fichier .joblib est acceptable ici, et quand ca ne l'est pas :
+- C'est acceptable ici car le fichier .joblib provient de notre propre pipeline/export a partir de nos modeles entraines localement et commit dans le depot.
+- Ce ne serait pas acceptable si le fichier .joblib (ou .pkl) venait d'une source externe ou non fiable, car le chargement/deserialisation peut executer du code arbitraire.
+
+=== PARTIE 2 : L'APPLICATION STREAMLIT ===
+
+Question 3 — Ce que verrait un utilisateur demain apres le rafraichissement quotidien si load_hourly n'avait pas ttl=3600 :
+- Sans ttl=3600, @st.cache_data garderait l'ancien DataFrame en memoire tant que l'application tourne (ou que le cache n'est pas vide manuellement).
+- L'utilisateur verrait donc toujours les donnees de la veille au lieu des nouvelles donnees issues du rafraichissement quotidien, sauf a redemarrer l'application ou vider le cache.
+
+Question 4 — Pourquoi deleguer les calculs aux fonctions de src/ (et non dans l'app) :
+- Pour les tests : la logique metier (KPIs, features, monitoring) peut etre testee directement et unitairement via pytest sans avoir a piloter l'interface Streamlit.
+- Si Streamlit est remplace plus tard (par exemple par une API, un autre framework web ou un script batch), les fonctions metier restent reutilisables telles quelles sans reecrire les calculs.
+
+Exercice A — KPI ajoute dans l'onglet Indicators :
+- Ajout d'un indicateur issu du TP4 dans l'onglet Indicators (ex. evening_peak_share, part des jours dont le pic horaire se situe entre 18 h et 21 h) accompagne d'une phrase explicative sous l'indicateur.
+
+Exercice B — Decision et curseur de seuil (st.slider) dans High-demand day :
+- Ajout d'un curseur st.slider (par defaut 0.50) et d'une phrase claire indiquant si la journee est predite comme forte demande ou non selon la probabilite comparee au seuil.
+- Explication du compromis : baisser le seuil detecte plus de journees a forte demande (meilleur rappel / recall) mais augmente les fausses alertes (precision plus faible) ; augmenter le seuil fait l'inverse.
+
+Exercice C — Noms des clusters dans Types of day :
+- Remplacement des libelles generiques "Type 0" / "Type 1" par les noms explicites definis au TP4 pour les profils journaliers (graphiques et selection d'un jour).
+
+=== PARTIE 4 : COPIE PROPRE ET CHAINE COMPLETE ===
+
+Question 5 — D'ou proviennent le code, les donnees, les modeles et les packages dans une copie propre sans mlflow.db ni .venv :
+- Le code (app/, src/, tests/, .streamlit/), les donnees (data/processed/energy_hourly.parquet) et les modeles exportes (models/*.joblib et *.json) viennent du depot GitHub clone.
+- Les packages et l'environnement sont installes localement a partir de pyproject.toml et uv.lock via uv sync (ou pip install -e . dans l'environnement cible).
