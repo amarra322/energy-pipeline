@@ -57,9 +57,8 @@ def high_demand_threshold(daily: pd.DataFrame, quantile: float = 0.85) -> float:
     """Daily mean consumption (MW) above which a day counts as a high-demand day."""
     return float(daily["mean_mw"].quantile(quantile))
 
-def evening_peak_share(
-    daily: pd.DataFrame, start_hour: int = 18, end_hour: int = 21
-) -> float:
+
+def evening_peak_share(daily: pd.DataFrame, start_hour: int = 18, end_hour: int = 21) -> float:
     """Share of days whose daily peak hour falls in [start_hour, end_hour] inclusive."""
     if daily.empty:
         return float("nan")
