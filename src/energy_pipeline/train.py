@@ -42,7 +42,7 @@ CLASSIFIER_NAME = "high-demand-classifier"
 CLUSTERING_NAME = "daily-profile-clusters"
 RANDOM_STATE = 42
 # MLflow saves scikit-learn models in a format that refuses to load unknown object types.
-# Tree-based and distance/k-d tree models contain these; we list them because we created these files ourselves.
+# Tree and k-d tree models include these; we trust our own exported artifacts.
 TRUSTED_TYPES = [
     "sklearn.tree._tree.Tree",
     "sklearn.metrics._dist_metrics.EuclideanDistance64",

@@ -1,0 +1,17 @@
+Explications du TP0 et TP1 - Projet energy-pipeline
+
+TP0 : Mise en place de l'environnement et de Git
+1. Outils et environnement : J'ai installé uv pour gérer les packages Python et créé un environnement virtuel (.venv) isolé dans le dossier du projet pour éviter les conflits.
+2. Configuration Git : J'ai configuré mon nom et mon adresse mail universitaire dans Git, créé le dépôt public "energy-pipeline" sur GitHub et relié mon dossier local avec git remote.
+3. Premier push : J'ai créé le fichier NAME.txt avec mon nom et mon identifiant GitHub, puis j'ai fait mon premier commit et git push pour vérifier que tout fonctionnait.
+
+TP1 : Passage du notebook à un projet structuré
+1. Nettoyage du notebook : J'ai rangé les données brutes dans le dossier data/frozen/ et modifié les chemins dans messy_notebook.ipynb pour utiliser des chemins relatifs (../data/frozen/...) afin que le code marche sur n'importe quel PC.
+2. Configuration externe : J'ai sorti les paramètres fixes du code pour les mettre dans config.toml (dossier des données, code région 93, coordonnées de Marseille) et créé src/energy_pipeline/config.py pour lire ce fichier proprement.
+3. Fonctions de transformation : J'ai créé src/energy_pipeline/transform.py pour regrouper le traitement des données :
+   - clean_consumption : convertit les dates en UTC, transforme les textes en nombres, gère la priorité des données (définitives > consolidées > temps réel) et calcule la moyenne par heure.
+   - clean_weather : nettoie les colonnes météo de Marseille et supprime les doublons.
+   - build_hourly_table : fusionne la consommation et la météo heure par heure avec une jointure interne.
+4. Qualité du code (Ruff) : J'ai configuré ruff dans pyproject.toml en excluant le dossier notebooks, puis lancé ruff check et ruff format pour corriger le style du code.
+5. Tests automatiques (Pytest) : J'ai créé le dossier tests/ et le fichier test_transform.py avec 3 tests unitaires pour vérifier la moyenne horaire, la priorité des données consolidées et la conversion des nombres écrits en texte.
+6. Documentation (README) : J'ai mis à jour le fichier README.md à la racine pour expliquer le projet, les sources de données (ODRÉ et Open-Meteo), l'installation avec uv et la signification des colonnes de sortie.

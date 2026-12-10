@@ -103,7 +103,8 @@ with tab_kpis:
 with tab_predict:
     classifier, card = load_model("high-demand-classifier")
     if classifier is None:
-        st.warning("No model yet. Run `python -m energy_pipeline.export_models` and commit `models/`.")
+        st.warning("No model yet. Run `python -m " \
+        "energy_pipeline.export_models` and commit `models/`.")
     else:
         threshold = float(card["params"]["threshold_mw"])
         st.write(
@@ -178,22 +179,28 @@ with tab_predict:
 with tab_clusters:
     clustering, card = load_model("daily-profile-clusters")
     if clustering is None:
-        st.warning("No model yet. Run `python -m energy_pipeline.export_models` and commit `models/`.")
+        st.warning("No model yet. Run `python -m energy_pipeline.export_models`"
+        " and commit `models/`.")
     else:
         profiles = features.daily_profiles(hourly)
         labels = pd.Series(clustering.predict(profiles), index=profiles.index, name="cluster")
         st.write(
-            f"{card['params']['n_clusters']} types of day, found by k-means on the shape of the "
-            f"day (each hour divided by the day's mean). Silhouette {card['metrics']['silhouette']:.2f}, "
-            f"stability {card['metrics']['stability_ari']:.2f}."
-        )
+    f"{card['params']['n_clusters']} types of day, found by k-means on the shape of the "
+    f"day (each hour divided by the day's mean). "
+    f"Silhouette {card['metrics']['silhouette']:.2f}, "
+    f"stability {card['metrics']['stability_ari']:.2f}."
+)
         left, right = st.columns(2)
         with left.container(border=True):
             st.subheader("Mean profile of each type")
             mean_profiles = profiles.groupby(labels).mean().T
             mean_profiles.index = range(24)
             mean_profiles.columns = [f"Type {c}" for c in mean_profiles.columns]
-            st.line_chart(mean_profiles, x_label="Hour of the day", y_label="Share of the daily mean")
+            st.line_chart(
+    mean_profiles,
+    x_label="Hour of the day",
+    y_label="Share of daily mean",
+)
         with right.container(border=True):
             st.subheader("When each type occurs")
             months = pd.to_datetime(pd.Series(labels.index, index=labels.index)).dt.month

@@ -14,7 +14,6 @@ FROZEN = Path(__file__).resolve().parents[1] / "data" / "frozen"
 def no_internet(monkeypatch):
     def refuse(*args, **kwargs):
         raise requests.ConnectionError("no internet in this test")
-
     monkeypatch.setattr(requests, "get", refuse)
 
 
@@ -36,3 +35,10 @@ def test_pipeline_is_idempotent(tmp_path, no_internet):
     second = pd.read_parquet(pipeline.run("frozen", data_dir))
     assert len(second) == len(first)
     assert second["timestamp"].is_unique
+
+def test_pipeline_works_in_path_with_spaces_and_accents(tmp_path, no_internet):
+    special_dir = tmp_path / "Mes données 2026"
+    special_dir.mkdir()
+    output = pipeline.run("frozen", data_dir_with_frozen_copy(special_dir))
+    table = pd.read_parquet(output)
+    assert len(table) > 10_000    
