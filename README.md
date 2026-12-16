@@ -87,3 +87,11 @@ tp3
 Start the web application:
 
 uv run streamlit run app/streamlit_app.py
+
+## Monitoring
+
+Data monitoring (`python -m energy_pipeline.monitoring`) checks:
+
+* **Freshness:** age of the most recent row; fails if older than **72 hours**.
+* **Completeness:** share of missing hours over the last **30 days**; fails if greater than **2%** of expected hours.
+* **Drift:** distribution shift on monitored columns (`consumption_mw`, `temperature_c`, `wind_kmh`, `humidity_pct`, `solar_mw`) using Wasserstein distance in Evidently; reported in `reports/monitoring.json` and `reports/monitoring.html` without blocking the workflow.
