@@ -24,3 +24,6 @@ data/processed/*
 .idea/
 .DS_Store
 Thumbs.db
+# The full Evidently page is large and changes every day: not committed.
+# The small JSON summary is committed.
+reports/monitoring.html

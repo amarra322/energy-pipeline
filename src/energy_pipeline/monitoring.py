@@ -1,7 +1,7 @@
 """Watch the data: is it fresh, is it complete, has it drifted?
 
-python -m energy_pipeline.monitoring            write reports/monitoring.html and .json
-python -m energy_pipeline.monitoring --check    same, and exit with code 1 if a check fails
+python -m energy_pipeline.monitoring              write reports/monitoring.html and .json
+python -m energy_pipeline.monitoring --check      same, and exit with code 1 if a check fails
 """
 
 import argparse
@@ -19,8 +19,8 @@ from energy_pipeline.config import PROJECT_ROOT, load_config
 from energy_pipeline.pipeline import OUTPUT_NAME
 
 logger = logging.getLogger("energy_pipeline")
-REPORTS_DIR = PROJECT_ROOT / "reports"
 
+REPORTS_DIR = PROJECT_ROOT / "reports"
 MAX_AGE_HOURS = 72  # older than this, the table is called stale
 MAX_MISSING_HOURS_SHARE = 0.02  # share of hours absent from the last 30 days
 CURRENT_DAYS = 30  # the recent period that is examined
@@ -41,7 +41,7 @@ def freshness(hourly: pd.DataFrame, now: datetime | None = None) -> dict:
 
 
 def completeness(hourly: pd.DataFrame, days: int = CURRENT_DAYS) -> dict:
-    """Share of hours missing from the last `days` days of the table."""
+    """Share of hours missing from the last days days of the table."""
     end = hourly["timestamp"].max()
     expected = pd.date_range(end - pd.Timedelta(days=days) + pd.Timedelta(hours=1), end, freq="1h")
     present = hourly.loc[hourly["timestamp"] >= expected[0], "timestamp"].nunique()
@@ -57,7 +57,7 @@ def completeness(hourly: pd.DataFrame, days: int = CURRENT_DAYS) -> dict:
 def split_reference_current(
     hourly: pd.DataFrame, days: int = CURRENT_DAYS
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Current = the last `days` days. Reference = the same calendar days one year earlier.
+    """Current = the last days days. Reference = the same calendar days one year earlier.
 
     Comparing December with July would always "drift": the weather has seasons. Comparing a
     period with the same period of the previous year asks a fairer question.
@@ -83,7 +83,6 @@ def drift_report(reference: pd.DataFrame, current: pd.DataFrame, html_path: Path
     snapshot = report.run(current[MONITORED_COLUMNS], reference[MONITORED_COLUMNS])
     html_path.parent.mkdir(parents=True, exist_ok=True)
     snapshot.save_html(str(html_path))
-
     drifted = {}
     for metric in snapshot.dict()["metrics"]:
         config = metric.get("config", {})
@@ -129,13 +128,11 @@ def main() -> None:
     parser.add_argument("--check", action="store_true", help="exit with code 1 if a check fails")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-
     summary = run()
     logger.info("freshness: %s", summary["freshness"])
     logger.info("completeness: %s", summary["completeness"])
     for column, result in summary["drift"].items():
         logger.info("drift %s: %s", column, result)
-
     problems = failed_checks(summary)
     for problem in problems:
         logger.error("CHECK FAILED: %s", problem)
@@ -145,3 +142,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+    
